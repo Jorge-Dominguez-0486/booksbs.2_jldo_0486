@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Store</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <input type="checkbox" id="menu-toggle">
+    <label for="menu-toggle" class="menu-icon">&#9776;</label>
+    <nav class="menu-sidebar">
+        <ul>
+            <li><a href="{% url 'index' %}">Inicio</a></li>
+            <li><a href="{% url 'proximos' %}">Proximos libros</a></li>
+            <li><a href="{% url 'bookstore' %}">Book Store</a></li>
+            <li><a href="{% url 'mis_libros' %}">Mis Libros</a></li>
+            <li><a href="{% url 'cuenta' %}">Mi Cuenta</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-container">
+
+        <header class="main-header">
+            <h1>Books BS</h1>
+        </header>
+
+        <main class="content">
+            
+            <div class="store-layout">
+
+                <aside class="filter-sidebar">
+                    <h3>Filtrar por Género</h3>
+                    <ul>
+                        <li><a href="{% url 'bookstore' %}" class="active">Ver Todos</a></li>
+                        
+                        {% for genero in generos %}
+                        <li><a href="{% url 'bookstore' %}?genero={{ genero.id }}">{{ genero.nombre_genero }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </aside>
+
+                <section class="books-display">
+                    <h2 class="welcome-title">Catálogo Completo</h2>
+
+                    <div class="books-grid">
+                        
+                        {% for libro in libros %}
+                        
+                        <a href="{% url 'libro_detalle' libro.id %}" class="book-link">
+                            <div class="book-card">
+                                <img src="{{ libro.portada.url }}" alt="{{ libro.titulo }}" class="book-cover">
+                                <div class="book-info">
+                                    <h4 class="book-title">{{ libro.titulo }}</h4>
+                                    <p class="book-author">
+                                        {% for autor in libro.autores.all %}{{ autor.nombre_autor }}{% endfor %}
+                                    </p>
+                                    <p class="book-price">Precio: ${{ libro.precio }}</p>
+                                    
+                                    {% if libro.id in libros_adquiridos_ids %}
+                                        <p class="book-status owned">Adquirido</p>
+                                    {% else %}
+                                        <p class="book-status not-owned">Ver detalles</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                        {% empty %}
+                            <p>No hay libros disponibles en la tienda en este momento.</p>
+                        {% endfor %}
+
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="main-footer">
+            Libros shop 2025
+        </footer>
+
+    </div>
+    
+</body>
+</html>
